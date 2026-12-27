@@ -46,6 +46,20 @@ namespace my_books.Data.Services
         }
     
         public List<Book> GetAllBooks() => _context.Books.ToList();
+
+        public List<Book> GetPaginatedBooks(int pageNumber, int pageSize)
+{
+    return _context.Books
+        .OrderBy(b => b.Id)
+        .Skip((pageNumber - 1) * pageSize)
+        .Take(pageSize)
+        .ToList();
+}
+
+public int GetTotalBooksCount()
+{
+    return _context.Books.Count();
+}
         public BookWithAuthorsVM GetBookById(int bookId) 
         {
             var _bookWithAuthors = _context.Books.Where(n => n.Id == bookId).Select(book => new BookWithAuthorsVM()
