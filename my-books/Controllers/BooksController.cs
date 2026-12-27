@@ -29,6 +29,38 @@ namespace my_books.Controllers
             return Ok(allBooks);
         }
 
+        [Authorize(Roles = UserRoles.Author)]
+[HttpGet("get-paginated-books")]
+public IActionResult GetPaginatedBooks(
+    [FromQuery] int pageNumber = 1,
+    [FromQuery] int pageSize = 10)
+{
+    if (pageNumber < 1 || pageSize < 1 || pageSize > 100)
+    {
+        return BadRequest("Invalid pagination parameters.");
+    }
+
+    var totalBooks = _booksService.GetTotalBooksCount();
+
+    var books = _booksService.GetPaginatedBooks(
+        pageNumber,
+        pageSize
+    );
+
+    var totalPages = (int)Math.Ceiling(
+        (double)totalBooks / pageSize
+    );
+
+    return Ok(new
+    {
+        PageNumber = pageNumber,
+        PageSize = pageSize,
+        TotalBooks = totalBooks,
+        TotalPages = totalPages,
+        Books = books
+    });
+}
+
         [Authorize(Roles = UserRoles.Admin)]
         [HttpGet("get-book-by-id/{id}")]
         public IActionResult GetBookById(int id)
